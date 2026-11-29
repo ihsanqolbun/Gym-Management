@@ -78,4 +78,7 @@ Route::get('/private-sessions/create', function () {
     return Inertia::render('PrivateSession/Create');
 })->middleware(['auth', 'verified'])->name('private-sessions.create');
 
+// Halaman publik
+Route::get('/schedule', fn () => Inertia::render('Public/Schedule'))->name('public.schedule');
+
 require __DIR__.'/auth.php';
