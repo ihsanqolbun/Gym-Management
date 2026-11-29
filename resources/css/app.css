@@ -1,3 +1,27 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* BARU: gaya khusus situs publik, dibatasi wrapper .public-site */
+@layer base {
+    .public-site {
+        background: #111111;
+        color: #F5F2EA;
+        font-family: 'Inter', sans-serif;
+    }
+    .public-site h1,
+    .public-site h2,
+    .public-site h3,
+    .public-site h4 {
+        font-family: 'Oswald', sans-serif;
+        text-transform: uppercase;
+    }
+    .public-site ::selection {
+        background: #D7261E;
+        color: white;
+    }
+    .public-site :where(a, button, input, select, textarea):focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+}

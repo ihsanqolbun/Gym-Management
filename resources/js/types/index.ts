@@ -91,3 +91,19 @@ export interface PrivateSession {
 export type PageProps = {
   auth: { user: User };
 };
+
+export interface PublicClassSchedule {
+  id: number;
+  class_name: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  day_of_week: 'senin' | 'selasa' | 'rabu' | 'kamis' | 'jumat' | 'sabtu' | 'minggu';
+  start_time: string;
+  end_time: string;
+  location: string | null;
+  coach_name: string | null;
+}
+
+export interface PublicPricelist {
+  register_fee: number;
+  prices: Record<string, Record<string, number>>;
+}
