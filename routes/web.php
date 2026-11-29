@@ -81,4 +81,12 @@ Route::get('/private-sessions/create', function () {
 // Halaman publik
 Route::get('/schedule', fn () => Inertia::render('Public/Schedule'))->name('public.schedule');
 
+Route::get('/membership', fn () => Inertia::render('Public/Membership'))->name('public.membership');
+
+Route::get('/team', fn () => Inertia::render('Public/Team'))->name('public.team');
+
+Route::get('/gallery', fn () => Inertia::render('Public/Gallery'))->name('public.gallery');
+
+Route::get('/contact', fn () => Inertia::render('Public/Contact'))->name('public.contact');
+
 require __DIR__.'/auth.php';
