@@ -33,4 +33,18 @@ class LoginRedirectTest extends TestCase
             $this->post('/logout');
         }
     }
+
+    public function test_logged_in_member_visiting_register_goes_to_landing_page(): void
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        $this->actingAs($member)->get('/register')->assertRedirect('/');
+    }
+
+    public function test_logged_in_admin_visiting_register_goes_to_dashboard(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/register')->assertRedirect('/dashboard');
+    }
 }

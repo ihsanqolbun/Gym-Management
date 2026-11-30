@@ -20,7 +20,7 @@ export function canCancelBooking(booking: Booking, role: string | null): boolean
   }
 
   const datePart = booking.booking_date.slice(0, 10);
-  const classStart = new Date(`${datePart}T${schedule.start_time}`);
+  const classStart = new Date(`${datePart}T${schedule.start_time.slice(0, 5)}:00+07:00`);
 
   const now = new Date();
   const diffMs = classStart.getTime() - now.getTime();

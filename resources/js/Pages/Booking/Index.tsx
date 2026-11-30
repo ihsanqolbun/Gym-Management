@@ -1,72 +1,173 @@
-import { useState, useEffect } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import { Clock, MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import api from '@/lib/api';
-import type { Booking, PaginatedResponse } from '@/types';
 import { canCancelBooking } from '@/lib/booking';
 import useAuth from '@/hooks/useAuth';
+import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
+import Modal from '@/Components/Modal';
+import { DAY_LABEL } from '@/lib/publicLabels';
+import type { Booking, PaginatedResponse } from '@/types';
+
+const statusStyle: Record<Booking['status'], string> = {
+    booked: 'bg-info text-black',
+    attended: 'bg-success text-black',
+    cancelled: 'bg-muted text-black',
+};
 
 export default function Index() {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { role, isLoading: isAuthLoading } = useAuth();
-  useEffect(() => {
-    api
-      .get<PaginatedResponse<Booking>>('/bookings')
-      .then((response) => {
-        setBookings(response.data.data);
-      })
-      .catch(() => {
-        setError('Gagal memuat data booking.');
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, []);
+    const [bookings, setBookings] = useState<Booking[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [toCancel, setToCancel] = useState<Booking | null>(null);
+    const [cancelling, setCancelling] = useState(false);
+    const { role, isLoading: isAuthLoading } = useAuth();
 
-  if (isLoading || isAuthLoading) {
-    return <div>Loading...</div>;
-  }
+    useEffect(() => {
+        api
+            .get<PaginatedResponse<Booking>>('/bookings')
+            .then((response) => setBookings(response.data.data))
+            .catch(() => setError('Gagal memuat data booking.'))
+            .finally(() => setIsLoading(false));
+    }, []);
 
-  if (error) {
-    return <div>{error}</div>;
-  }
-
-  async function handleCancel(bookingId: number) {
-    try {
-      await api.patch(`/bookings/${bookingId}/cancel`);
-      setBookings((prev) =>
-        prev.map((b) =>
-          b.id === bookingId ? { ...b, status: 'cancelled' } : b
-        )
-      );
-    } catch (err: any) {
-      if (err.response?.status === 422) {
-        alert(err.response.data.message);
-      } else {
-        alert('Gagal membatalkan booking.');
-      }
+    async function handleCancel() {
+        if (!toCancel) return;
+        setCancelling(true);
+        setActionError(null);
+        const id = toCancel.id;
+        try {
+            await api.patch(`/bookings/${id}/cancel`);
+            setBookings((prev) =>
+                prev.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b)),
+            );
+        } catch (err: any) {
+            setActionError(
+                err.response?.status === 422
+                    ? err.response.data.message
+                    : 'Gagal membatalkan booking.',
+            );
+        } finally {
+            setCancelling(false);
+            setToCancel(null);
+        }
     }
-  }
-  
-  return (
-    <div>
-      <h1>Booking Saya</h1>
-      <ul>
-        {bookings.map((booking) => (
-          <li key={booking.id}>
-          {booking.class_schedule?.class_name} — {booking.booking_date} — {booking.status}
-          {canCancelBooking(booking, role) && (
-            <button
-              type="button"
-              style={{ marginLeft: 8 }}
-              onClick={() => handleCancel(booking.id)}
-            >
-              Cancel
-            </button>
-          )}
-        </li>
-        ))}
-      </ul>
-    </div>
-  );
+
+    const loading = isLoading || isAuthLoading;
+
+    return (
+        <PublicLayout>
+            <Head title="My Bookings" />
+            <section className="mx-auto max-w-5xl px-5 py-14 md:px-10">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <Eyebrow>Your sessions</Eyebrow>
+                        <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">My Bookings</h1>
+                    </div>
+                    <Link href="/schedule" className={secondary}>View schedule</Link>
+                </div>
+
+                {actionError && (
+                    <p role="alert" className="mt-6 rounded-md border border-accent/50 bg-surface px-4 py-3 text-sm">
+                        {actionError}
+                    </p>
+                )}
+
+                <div className="mt-9 space-y-4">
+                    {loading && (
+                        <div role="status" className="space-y-4">
+                            {[1, 2, 3].map((n) => (
+                                <div key={n} className="h-28 animate-pulse rounded-lg border border-border bg-surface" />
+                            ))}
+                        </div>
+                    )}
+
+                    {!loading && error && (
+                        <div role="status" className="rounded-lg border border-border bg-surface p-12 text-center">
+                            <h3 className="text-2xl">Unable to load bookings</h3>
+                            <p className="mt-3 text-sm text-muted">{error}</p>
+                        </div>
+                    )}
+
+                    {!loading && !error && bookings.length === 0 && (
+                        <div role="status" className="rounded-lg border border-border bg-surface p-12 text-center">
+                            <h3 className="text-2xl">No bookings yet</h3>
+                            <p className="mt-3 text-sm text-muted">Pick a class from the schedule to get started.</p>
+                            <Link href="/schedule" className={`${primary} mt-6`}>View schedule</Link>
+                        </div>
+                    )}
+
+                    {!loading &&
+                        !error &&
+                        bookings.map((booking) => {
+                            const cs = booking.class_schedule;
+                            return (
+                                <article
+                                    key={booking.id}
+                                    className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-6"
+                                >
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <h3 className="text-2xl font-medium">{cs?.class_name ?? 'Class'}</h3>
+                                            <span
+                                                className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${statusStyle[booking.status]}`}
+                                            >
+                                                {booking.status}
+                                            </span>
+                                        </div>
+                                        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                                            <span className="flex items-center gap-2">
+                                                <Clock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                                {booking.booking_date.slice(0, 10)}
+                                                {cs && ` · ${cs.start_time.slice(0, 5)} - ${cs.end_time.slice(0, 5)}`}
+                                            </span>
+                                            {cs?.location && (
+                                                <span className="flex items-center gap-2">
+                                                    <MapPin className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                                    {cs.location}
+                                                </span>
+                                            )}
+                                            {cs && <span>{DAY_LABEL[cs.day_of_week]}</span>}
+                                        </div>
+                                    </div>
+
+                                    {canCancelBooking(booking, role) && (
+                                        <button type="button" className={secondary} onClick={() => setToCancel(booking)}>
+                                            Cancel
+                                        </button>
+                                    )}
+                                </article>
+                            );
+                        })}
+                </div>
+            </section>
+
+            <Modal show={toCancel !== null} onClose={() => setToCancel(null)} maxWidth="md">
+                <div className="p-6 text-gray-900">
+                    <h2 className="text-lg font-medium">Cancel this booking?</h2>
+                    <p className="mt-2 text-sm text-gray-600">
+                        Cancellation is final. You cannot book the same class on the same date again.
+                    </p>
+                    <div className="mt-6 flex justify-end gap-3">
+                        <button
+                            type="button"
+                            className="rounded-md border border-gray-300 px-4 py-2 text-sm"
+                            onClick={() => setToCancel(null)}
+                        >
+                            Keep booking
+                        </button>
+                        <button
+                            type="button"
+                            disabled={cancelling}
+                            className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                            onClick={handleCancel}
+                        >
+                            Yes, cancel
+                        </button>
+                    </div>
+                </div>
+            </Modal>
+        </PublicLayout>
+    );
 }
