@@ -60,12 +60,17 @@ export default function Index() {
         <PublicLayout>
             <Head title="My Bookings" />
             <section className="mx-auto max-w-5xl px-5 py-14 md:px-10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <Eyebrow>Your sessions</Eyebrow>
                         <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">My Bookings</h1>
                     </div>
-                    <Link href="/schedule" className={secondary}>View schedule</Link>
+                    <div className="flex flex-wrap gap-3">
+                        <Link href="/schedule" className={secondary}>View schedule</Link>
+                        {role !== 'owner' && (
+                            <Link href="/booking/create" className={primary}>Book a class</Link>
+                        )}
+                    </div>
                 </div>
 
                 {actionError && (

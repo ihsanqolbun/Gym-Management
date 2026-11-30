@@ -22,6 +22,10 @@ Route::get('/booking', function () {
     return Inertia::render('Booking/Index');
 })->middleware(['auth', 'verified'])->name('booking.index');
 
+Route::get('/booking/create', function () {
+    return Inertia::render('Booking/Create');
+})->middleware(['auth', 'verified'])->name('booking.create');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
