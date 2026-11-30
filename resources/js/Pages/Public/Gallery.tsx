@@ -1,6 +1,8 @@
 import { Head } from '@inertiajs/react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { galleryPhotos as photos, type GalleryPhoto } from '@/data/gallery';
+import Reveal from '@/Components/Reveal';
 import PublicLayout, { Eyebrow } from '@/Layouts/PublicLayout';
 
 const FALLBACK = '/images/muay-thai-hero.png';
@@ -17,7 +19,7 @@ function Photo({ photo, expanded = false }: { photo: GalleryPhoto; expanded?: bo
             className={
                 expanded
                     ? 'mx-auto max-h-[70dvh] w-full object-contain'
-                    : 'h-full w-full object-cover transition-transform duration-200 group-hover:scale-105'
+                    : 'h-full w-full object-cover transition-transform duration-300 group-hover:scale-105'
             }
         />
     );
@@ -45,18 +47,19 @@ export default function Gallery() {
         setSelected((cur) => (cur === null ? null : (cur + offset + photos.length) % photos.length));
 
     const control =
-        'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-background text-2xl text-cream transition hover:border-cream';
+        'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-background text-cream transition hover:border-cream active:scale-[0.98]';
 
     return (
         <PublicLayout>
             <Head title="Gallery" />
-            <section className="mx-auto max-w-7xl px-5 py-14 md:px-10">
-                <Eyebrow>Life on the mat</Eyebrow>
-                <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Gallery</h1>
-                <p className="mt-4 text-sm leading-6 text-muted">A glimpse of the work. A feel for the community.</p>
-                <p className="mt-2 text-sm text-muted">Illustrative training photos, placeholders, not photos of our gym.</p>
+            <section className="mx-auto max-w-7xl px-5 py-14 md:px-10 md:py-20">
+                <Eyebrow className="opacity-0 animate-fade-up">Life on the mat</Eyebrow>
+                <h1 className="text-4xl font-semibold tracking-tight md:text-5xl opacity-0 animate-fade-up">Gallery</h1>
+                <p className="mt-4 text-sm leading-6 text-muted opacity-0 animate-fade-up">A glimpse of the work. A feel for the community.</p>
+                <p className="mt-2 text-sm text-muted opacity-0 animate-fade-up">Illustrative training photos, placeholders, not photos of our gym.</p>
 
-                <div className="mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+                <Reveal delay={80}>
+                    <div className="mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
                     {photos.map((photo, index) => (
                         <button
                             key={photo.caption}
@@ -65,11 +68,11 @@ export default function Gallery() {
                                 trigger.current = e.currentTarget;
                                 setSelected(index);
                             }}
-                            className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-surface"
+                            className="reveal-card group relative aspect-square overflow-hidden rounded-lg border border-border bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-cream/50"
                         >
+                            <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent transition-opacity duration-300 group-hover:from-black" />
                             <Photo photo={photo} />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-                            <span className="absolute inset-x-0 bottom-0 p-4 text-left text-sm font-medium text-white">
+                            <span className="absolute inset-x-0 bottom-0 z-20 p-4 text-left text-sm font-medium text-white opacity-90 transition-opacity duration-300 group-hover:opacity-100">
                                 {photo.caption}
                             </span>
                         </button>
@@ -92,7 +95,7 @@ export default function Gallery() {
                     <div className="mb-4 flex items-center justify-between">
                         <span className="text-sm text-muted">GALLERY / PLACEHOLDER PHOTOS</span>
                         <button autoFocus className={control} aria-label="Close photo viewer" onClick={() => setSelected(null)}>
-                            <span aria-hidden="true">×</span>
+                            <X aria-hidden="true" size={24} strokeWidth={1.75} />
                         </button>
                     </div>
                     {selected !== null && (
@@ -100,19 +103,20 @@ export default function Gallery() {
                             <Photo key={selected} photo={photos[selected]} expanded />
                             <div className="mt-5 flex items-center justify-between gap-4">
                                 <button className={control} aria-label="Previous photo" onClick={() => move(-1)}>
-                                    <span aria-hidden="true">←</span>
+                                    <ChevronLeft aria-hidden="true" size={24} strokeWidth={1.75} />
                                 </button>
                                 <div className="text-center" aria-live="polite">
                                     <p className="text-sm font-medium">{photos[selected].caption}</p>
                                     <p className="mt-1 text-sm text-muted">{selected + 1} / {photos.length}</p>
                                 </div>
                                 <button className={control} aria-label="Next photo" onClick={() => move(1)}>
-                                    <span aria-hidden="true">→</span>
+                                    <ChevronRight aria-hidden="true" size={24} strokeWidth={1.75} />
                                 </button>
                             </div>
                         </>
                     )}
                 </dialog>
+            </Reveal>
             </section>
         </PublicLayout>
     );

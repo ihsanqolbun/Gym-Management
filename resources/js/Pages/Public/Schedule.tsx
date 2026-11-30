@@ -1,6 +1,8 @@
 import { Head } from '@inertiajs/react';
+import { Clock, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import Reveal from '@/Components/Reveal';
 import PublicLayout, { Eyebrow, secondary } from '@/Layouts/PublicLayout';
 import { DAY_LABEL, DAY_ORDER, LEVEL_LABEL } from '@/lib/publicLabels';
 import type { PublicClassSchedule } from '@/types';
@@ -15,21 +17,22 @@ const levelStyle: Record<string, string> = {
 
 function ClassCard({ c }: { c: PublicClassSchedule }) {
     return (
-        <article className="rounded-lg border border-border bg-surface p-6">
-            <div className="mb-6 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-widest text-muted">
-                    {DAY_LABEL[c.day_of_week]}
-                </span>
+        <article className="reveal-card flex h-full flex-col rounded-lg border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-cream/50">
+            <div className="mb-4 flex items-center justify-between gap-2">
                 <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${levelStyle[c.level]}`}>
                     {LEVEL_LABEL[c.level]}
                 </span>
             </div>
-            <div className="text-sm">
-                {c.start_time} – {c.end_time}
+            <div className="flex items-center gap-2 text-sm text-muted">
+                <Clock aria-hidden="true" size={16} strokeWidth={1.75} />
+                <span className="text-cream">{c.start_time} – {c.end_time}</span>
             </div>
             <h4 className="mb-6 mt-3 text-2xl font-medium">{c.class_name}</h4>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm text-muted">
-                <span>{c.location ?? '-'}</span>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm text-muted">
+                <span className="flex items-center gap-2">
+                    <MapPin aria-hidden="true" size={16} strokeWidth={1.75} />
+                    {c.location ?? '-'}
+                </span>
                 {c.coach_name && <span>Coach: {c.coach_name}</span>}
             </div>
         </article>
@@ -60,16 +63,16 @@ export default function Schedule() {
     );
     const visibleDays = DAY_ORDER.filter((d) => day === 'all' || d === day);
     const filterBtn = (active: boolean) =>
-        `min-h-11 rounded-md border px-4 text-sm transition ${
-            active ? 'border-cream bg-cream text-background' : 'border-border text-muted hover:text-cream'
+        `reveal-card min-h-11 rounded-md border px-4 text-sm transition-colors ${
+            active ? 'border-cream bg-cream text-background' : 'border-border text-muted hover:text-cream hover:-translate-y-0.5'
         }`;
 
     return (
         <PublicLayout>
             <Head title="Schedule" />
-            <section className="mx-auto max-w-7xl px-5 py-14 md:px-10">
-                <Eyebrow>Show up. Put in the work.</Eyebrow>
-                <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Class schedule</h1>
+            <section className="mx-auto max-w-7xl px-5 py-14 md:px-10 md:py-20">
+                <Eyebrow className="opacity-0 animate-fade-up">Show up. Put in the work.</Eyebrow>
+                <h1 className="text-4xl font-semibold tracking-tight md:text-5xl opacity-0 animate-fade-up">Class schedule</h1>
 
                 <div role="group" aria-label="Filter by day" className="my-8 flex flex-wrap gap-2 border-b border-border pb-4">
                     <button className={filterBtn(day === 'all')} onClick={() => setDay('all')}>All week</button>
@@ -92,16 +95,18 @@ export default function Schedule() {
                 {state === 'loading' && (
                     <div role="status" className="grid gap-5 md:grid-cols-3">
                         {[1, 2, 3].map((n) => (
-                            <div key={n} className="h-40 animate-pulse rounded-lg border border-border bg-surface" />
+                            <div key={n} className="h-40 skeleton-shimmer rounded-lg border border-border bg-surface" />
                         ))}
                     </div>
                 )}
 
-                {state === 'error' && (
+{state === 'error' && (
                     <div role="status" className="rounded-lg border border-border bg-surface p-12 text-center">
                         <h3 className="text-2xl">Unable to load classes</h3>
                         <p className="mt-3 text-sm text-muted">Something went wrong. Please try again.</p>
-                        <button className={`${secondary} mt-6`} onClick={load}>Retry</button>
+                        <button className={`${secondary} mt-6 group active:scale-[0.98] transition-transform`} onClick={load}>
+                            <span className="group-hover:text-black">Retry</span>
+                        </button>
                     </div>
                 )}
 
@@ -117,10 +122,9 @@ export default function Schedule() {
                         {visibleDays.map((d) => {
                             const dayClasses = filtered.filter((c) => c.day_of_week === d);
                             if (dayClasses.length === 0) {
-                                // hari kosong dilipat jadi satu baris
                                 return (
-                                    <div key={d} className="flex items-center gap-4 text-sm text-muted">
-                                        <h3 className="text-base text-cream">{DAY_LABEL[d]}</h3>
+                                    <div key={d} className="flex items-center gap-4 py-2.5 text-sm text-muted">
+                                        <span>{DAY_LABEL[d]}</span>
                                         <span>No classes</span>
                                         <div className="h-px flex-1 bg-border" />
                                     </div>
@@ -136,8 +140,10 @@ export default function Schedule() {
                                         <div className="h-px flex-1 bg-border" />
                                     </div>
                                     <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                                        {dayClasses.map((c) => (
-                                            <ClassCard key={c.id} c={c} />
+                                        {dayClasses.map((c, i) => (
+                                            <Reveal key={c.id} delay={i * 80} threshold={0.05}>
+                                                <ClassCard c={c} />
+                                            </Reveal>
                                         ))}
                                     </div>
                                 </section>

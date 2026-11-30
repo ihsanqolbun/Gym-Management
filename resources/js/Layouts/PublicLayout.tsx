@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import {
     useEffect,
     useState,
@@ -8,9 +9,9 @@ import {
 import type { PageProps } from '@/types';
 
 const primary =
-    'inline-flex min-h-11 items-center justify-center gap-3 rounded-md bg-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-background transition hover:bg-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-background';
+    'inline-flex min-h-11 items-center justify-center gap-3 rounded-md bg-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-background transition hover:bg-white active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-background';
 const secondary =
-    'inline-flex min-h-11 items-center justify-center gap-3 rounded-md border border-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream transition hover:bg-white/10';
+    'inline-flex min-h-11 items-center justify-center gap-3 rounded-md border border-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream transition hover:bg-white/10 active:scale-[0.98]';
 
 export { primary, secondary };
 
@@ -38,9 +39,9 @@ function Logo() {
     );
 }
 
-export function Eyebrow({ children }: { children: ReactNode }) {
+export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
     return (
-        <p className="mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[.22em]">
+        <p className={`mb-3 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[.22em] ${className}`}>
             <span className="h-1.5 w-1.5 bg-accent" />
             {children}
         </p>
@@ -81,7 +82,7 @@ export default function PublicLayout({
             <header
                 className={`fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-200 ${
                     solid
-                        ? 'border-border bg-background shadow-lg shadow-black/20'
+                        ? 'border-border bg-background/95 backdrop-blur-md shadow-lg shadow-black/20'
                         : 'border-transparent bg-transparent'
                 }`}
             >
@@ -94,20 +95,27 @@ export default function PublicLayout({
                     <Logo />
 
                     <div className="hidden items-center gap-5 xl:flex">
-                        {links.map((l) => (
-                            <Link
-                                key={l.label}
-                                href={l.href}
-                                aria-current={path === l.href ? 'page' : undefined}
-                                className={`inline-flex min-h-11 items-center border-b-2 font-heading text-sm font-medium uppercase tracking-widest transition hover:text-white ${
-                                    path === l.href
-                                        ? 'border-white text-white'
-                                        : 'border-transparent text-cream/70'
-                                }`}
-                            >
-                                {l.label}
-                            </Link>
-                        ))}
+                        {links.map((l) => {
+                            const active = path === l.href;
+                            return (
+                                <Link
+                                    key={l.label}
+                                    href={l.href}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={`group relative inline-flex min-h-11 items-center font-heading text-sm font-medium uppercase tracking-widest transition-colors hover:text-white ${
+                                        active ? 'text-white' : 'text-cream/70'
+                                    }`}
+                                >
+                                    {l.label}
+                                    <span
+                                        aria-hidden="true"
+                                        className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white transition-transform duration-300 ${
+                                            active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                                        }`}
+                                    />
+                                </Link>
+                            );
+                        })}
                     </div>
 
                     <div className="flex items-center gap-5">
@@ -120,15 +128,17 @@ export default function PublicLayout({
                                     >
                                         LOGIN
                                     </Link>
-                                    <Link href="/register" className={primary}>
-                                        Join today →
+                                    <Link href="/register" className={`${primary} group`}>
+                                        Join today
+                                        <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
                                     </Link>
                                 </>
                             )}
 
                             {isStaff && (
-                                <Link href="/dashboard" className={primary}>
-                                    Admin center →
+                                <Link href="/dashboard" className={`${primary} group`}>
+                                    Admin center
+                                    <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
                                 </Link>
                             )}
 
@@ -139,7 +149,8 @@ export default function PublicLayout({
                                         aria-expanded={accountOpen}
                                         className={secondary}
                                     >
-                                        My account ▾
+                                        My account
+                                        <ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} />
                                     </button>
                                     {accountOpen && (
                                         <div className="absolute right-0 top-full mt-3 w-56 rounded-lg border border-border bg-surface p-2">
@@ -147,7 +158,7 @@ export default function PublicLayout({
                                                 <Link
                                                     key={i.label}
                                                     href={i.href}
-                                                    className="block min-h-11 rounded px-4 py-3 text-left text-sm hover:bg-border"
+                                                    className="reveal-card block min-h-11 rounded px-4 py-3 text-left text-sm transition-colors hover:bg-border hover:-translate-y-0.5"
                                                 >
                                                     {i.label}
                                                 </Link>
@@ -167,12 +178,16 @@ export default function PublicLayout({
                         </div>
 
                         <button
-                            className="flex h-11 w-11 items-center justify-center text-xl xl:hidden"
+                            className="flex h-11 w-11 items-center justify-center xl:hidden"
                             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                             aria-expanded={mobileOpen}
                             onClick={() => setMobileOpen(!mobileOpen)}
                         >
-                            {mobileOpen ? '✕' : '☰'}
+                            {mobileOpen ? (
+                                <X aria-hidden="true" size={24} strokeWidth={1.75} />
+                            ) : (
+                                <Menu aria-hidden="true" size={24} strokeWidth={1.75} />
+                            )}
                         </button>
                     </div>
                 </nav>
@@ -184,7 +199,7 @@ export default function PublicLayout({
                                 key={l.label}
                                 href={l.href}
                                 aria-current={path === l.href ? 'page' : undefined}
-                                className={`block min-h-11 border-b-2 py-3 font-heading text-lg uppercase tracking-wide ${
+                                className={`reveal-card block min-h-11 border-b-2 py-3 font-heading text-lg uppercase tracking-wide transition-colors ${
                                     path === l.href
                                         ? 'border-white text-white'
                                         : 'border-transparent text-cream/70'
@@ -197,11 +212,17 @@ export default function PublicLayout({
                             {!user && (
                                 <>
                                     <Link href="/login" className={secondary}>Login</Link>
-                                    <Link href="/register" className={primary}>Join today</Link>
+                                    <Link href="/register" className={`${primary} group`}>
+                                        Join today
+                                        <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
+                                    </Link>
                                 </>
                             )}
                             {isStaff && (
-                                <Link href="/dashboard" className={primary}>Admin center</Link>
+                                <Link href="/dashboard" className={`${primary} group`}>
+                                    Admin center
+                                    <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
+                                </Link>
                             )}
                             {user && !isStaff && (
                                 <>
@@ -220,7 +241,7 @@ export default function PublicLayout({
                 )}
             </header>
 
-            <main className={hasHero ? '' : 'min-h-[75dvh] pt-[72px]'}>{children}</main>
+            <main className={`animate-fade-in ${hasHero ? '' : 'min-h-[75dvh] pt-[72px]'}`}>{children}</main>
 
             <footer className="border-t border-border">
                 <div className="mx-auto max-w-7xl px-5 py-9 md:px-10">
