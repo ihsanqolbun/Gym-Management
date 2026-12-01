@@ -17,3 +17,17 @@ export const LEVEL_LABEL: Record<string, string> = {
 };
 
 export const rupiah = (value: number) => `Rp ${value.toLocaleString('id-ID')}`;
+
+export const PACKAGE_LABEL: Record<string, string> = {
+    visit_1x: 'Visit 1x',
+    visit_10x: 'Visit 10x',
+    all_day_month: 'All Day Month',
+};
+
+export const CATEGORY_LABEL: Record<string, string> = {
+    pelajar: 'Pelajar',
+    reguler: 'Reguler',
+    dewasa: 'Dewasa',
+    private_siang: 'Private Siang',
+    private_malam: 'Private Malam',
+};
