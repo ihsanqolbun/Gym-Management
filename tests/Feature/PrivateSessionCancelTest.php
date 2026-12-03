@@ -119,16 +119,27 @@ class PrivateSessionCancelTest extends TestCase
         $this->patchJson("/api/private-sessions/{$session->id}/cancel")->assertForbidden();
     }
 
-    public function test_admin_can_cancel_inside_window_and_past_sessions(): void
+    // Admin bebas dari jendela 4 jam
+    public function test_admin_can_cancel_inside_the_4_hour_window(): void
     {
         $member = $this->makeUser('member', 'm@test.com');
         $soon = $this->makeSession($member, '2026-11-15', '08:00');
-        $past = $this->makeSession($member, '2026-11-09', '16:00', 'approved');
         $this->nowIsWib('2026-11-15 07:30');
         Sanctum::actingAs($this->makeUser('admin', 'a@test.com'));
 
         $this->patchJson("/api/private-sessions/{$soon->id}/cancel")->assertOk();
-        $this->patchJson("/api/private-sessions/{$past->id}/cancel")->assertOk();
+    }
+
+    // Admin juga tidak dapat membatalkan sesi yang sudah lewat: terkunci untuk semua role
+    public function test_admin_cannot_cancel_a_session_that_already_passed(): void
+    {
+        $member = $this->makeUser('member', 'm@test.com');
+        $past = $this->makeSession($member, '2026-11-09', '16:00', 'approved');
+        $this->nowIsWib('2026-11-15 07:30');
+        Sanctum::actingAs($this->makeUser('admin', 'a@test.com'));
+
+        $this->patchJson("/api/private-sessions/{$past->id}/cancel")->assertUnprocessable();
+        $this->assertSame('approved', $past->fresh()->status);
     }
 
     public function test_owner_cannot_cancel(): void

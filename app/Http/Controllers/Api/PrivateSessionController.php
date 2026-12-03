@@ -82,6 +82,13 @@ class PrivateSessionController extends Controller
             ], 422);
         }
 
+        // sesi lampau nggak bisa di-approve/reject lagi
+        if (array_key_exists('status', $data) && $privateSession->isExpired()) {
+            return response()->json([
+                'message' => 'Update failed. This session has already expired.',
+             ], 422);
+        }
+
         $privateSession->update($data);
 
         return new PrivateSessionResource($privateSession->load(['user', 'coach']));
@@ -90,6 +97,13 @@ class PrivateSessionController extends Controller
     public function cancel(Request $request, PrivateSession $privateSession): JsonResponse|PrivateSessionResource
     {
         $this->authorize('cancel', $privateSession);
+
+        // berlaku untuk semua role, termasuk admin
+        if ($privateSession->isExpired()) {
+            return response()->json([
+                'message' => 'Cancellation failed. This session has already expired.',
+            ], 422);
+        }
 
         if ($request->user()->role === 'member' && ! $privateSession->isWithinCancellationWindow()) {
             return response()->json([

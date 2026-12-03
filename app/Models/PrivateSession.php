@@ -56,4 +56,12 @@ class PrivateSession extends Model
     {
         return now()->lte($this->startsAt()->subHours(self::CANCELLATION_WINDOW_HOURS));
     }
+
+// sesi masih requested/approved tapi waktu mulainya (WIB) sudah lewat.
+    public function isExpired(): bool
+    {
+        return in_array($this->status, ['requested', 'approved'], true)
+            && now()->gte($this->startsAt());
+    }
+    
 }
