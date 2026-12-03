@@ -16,7 +16,7 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'role:developer,owner,admin'])->name('dashboard');
 
 Route::get('/booking', function () {
     return Inertia::render('Booking/Index');
