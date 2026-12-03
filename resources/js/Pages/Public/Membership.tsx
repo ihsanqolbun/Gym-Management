@@ -1,11 +1,12 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { joinHref } from '@/lib/joinLink';
 import { ArrowRight, Check, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import Reveal from '@/Components/Reveal';
 import PublicLayout, { Eyebrow, secondary } from '@/Layouts/PublicLayout';
 import { rupiah } from '@/lib/publicLabels';
-import type { PublicPricelist } from '@/types';
+import type { PageProps, PublicPricelist } from '@/types';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -32,6 +33,8 @@ const cardButton =
 export default function Membership() {
     const [data, setData] = useState<PublicPricelist | null>(null);
     const [state, setState] = useState<LoadState>('loading');
+    const { auth } = usePage<PageProps>().props;
+    const join = joinHref(auth.user); 
 
     const load = () => {
         setState('loading');
@@ -121,7 +124,7 @@ export default function Membership() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            <Link href="/register" className={`${cardButton} mt-6 w-full`}>
+                                            <Link href={join} className={`${cardButton} mt-6 w-full`}>
                                                 Join today
                                                 <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} />
                                             </Link>
