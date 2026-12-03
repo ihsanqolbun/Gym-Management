@@ -48,7 +48,7 @@ Route::get('/coaches/{coach}/edit', function (\App\Models\Coach $coach) {
 
 Route::get('/class-schedules', function () {
     return Inertia::render('ClassSchedule/Index');
-})->middleware(['auth', 'verified', 'role:developer,admin'])->name('class-schedules.create');
+})->middleware(['auth', 'verified', 'role:developer,admin'])->name('class-schedules.index'); // BERUBAH
 
 Route::get('/class-schedules/create', function () {
     return Inertia::render('ClassSchedule/Create');
