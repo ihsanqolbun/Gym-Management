@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateClassScheduleRequest extends FormRequest
 {
@@ -24,5 +25,21 @@ class UpdateClassScheduleRequest extends FormRequest
             'location' => 'sometimes|nullable|string|max:255',
             'is_active' => 'sometimes|boolean',
         ];
+    }
+
+    // end_time dikirim tanpa start_time -> bandingkan dengan start_time yang tersimpan di DB
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if (! $this->has('end_time') || $this->has('start_time')) {
+                return;
+            }
+
+            $stored = $this->route('class_schedule'); // nama parameter dari route:list
+
+            if ($stored && $this->input('end_time') <= substr($stored->start_time, 0, 5)) {
+                $validator->errors()->add('end_time', 'The end time must be after the start time.');
+            }
+        });
     }
 }
