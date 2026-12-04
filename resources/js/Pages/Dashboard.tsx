@@ -1,11 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
-import useAuth from '@/hooks/useAuth';
 
 export default function Dashboard() {
-    const { user, role, isLoading } = useAuth();
-
-    console.log('Auth state:', { user, role, isLoading });
 
     return (
         <AuthenticatedLayout
