@@ -107,3 +107,23 @@ export interface PublicPricelist {
   register_fee: number;
   prices: Record<string, Record<string, number>>;
 }
+
+// shape of response GET /api/dashboard for staff view
+export interface StaffDashboardClass {
+  id: number;
+  class_name: string;
+  start_time: string;
+  end_time: string;
+  coach: string | null;
+  capacity: number;
+  available_slots: number;
+}
+
+export interface StaffDashboard {
+  role_view: 'staff';
+  date: string;
+  classes_today: StaffDashboardClass[];
+  active_memberships: number;
+  pending_payments: number;
+  pending_private_sessions: number;
+}
