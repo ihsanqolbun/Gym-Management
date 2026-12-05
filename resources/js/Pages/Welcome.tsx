@@ -1,5 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react'; 
-import { joinHref } from '@/lib/joinLink'; 
+import { Head, Link } from '@inertiajs/react';
+import type { PublicClassSchedule } from '@/types';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
@@ -8,12 +8,10 @@ import Reveal from '@/Components/Reveal';
 import { coaches } from '@/data/coaches';
 import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
 import { DAY_LABEL, DAY_ORDER, LEVEL_LABEL } from '@/lib/publicLabels';
-import type { PageProps, PublicClassSchedule } from '@/types'; 
+import JoinButton from '@/Components/JoinButton';
 
 export default function Welcome() {
     const [schedules, setSchedules] = useState<PublicClassSchedule[]>([]);
-    const { auth } = usePage<PageProps>().props; 
-    const join = joinHref(auth.user); 
     useEffect(() => {
         api
             .get<{ data: PublicClassSchedule[] }>('/public/class-schedules')
@@ -59,10 +57,10 @@ return (
                             Muay Thai training for every level. Push your limits and grow stronger every day.
                         </p>
                         <div className="mt-8 flex flex-wrap gap-3 opacity-0 animate-fade-up" style={{ animationDelay: '400ms' }}>
-                            <Link className={`${primary} group active:scale-[0.98] transition-transform`} href={join}>
-                                Join today
-                                <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
-                            </Link>
+                        <JoinButton className={`${primary} group active:scale-[0.98] transition-transform`}>
+                            Join today
+                            <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
+                        </JoinButton>
                             <Link className={`${secondary} group active:scale-[0.98] transition-transform`} href="/membership">
                                 View membership
                                 <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
@@ -137,10 +135,10 @@ return (
                                 One-time registration
                                 <strong className="mt-2 block text-2xl text-cream">Rp 75.000</strong>
                             </p>
-                            <Link href={join} className={`${primary} group mt-auto`}>
+                            <JoinButton className={`${primary} group active:scale-[0.98] transition-transform`}>
                                 Join today
                                 <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
-                            </Link>
+                            </JoinButton>
                         </article>
                     </Reveal>
                 </div>
@@ -178,10 +176,10 @@ return (
                                 <span className="text-muted">Walk out stronger.</span>
                             </h2>
                         </div>
-                        <Link href={join} className={`${primary} group self-start md:self-center active:scale-[0.98] transition-transform`}>
-                            Let's get to work
+                        <JoinButton className={`${primary} group active:scale-[0.98] transition-transform`}>
+                            Join today
                             <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
-                        </Link>
+                        </JoinButton>
                     </div>
                 </Reveal>
             </section>

@@ -9,6 +9,7 @@ import {
 import type { PageProps } from '@/types';
 import LoginModal from '@/Components/LoginModal';
 import RegisterModal from '@/Components/RegisterModal';
+import { AuthModalContext } from '@/lib/authModal';
 
 const primary =
     'inline-flex min-h-11 items-center justify-center gap-3 rounded-md bg-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-background transition hover:bg-white active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-background';
@@ -82,6 +83,18 @@ export default function PublicLayout({
     ];
 
     return (
+        <AuthModalContext.Provider
+            value={{
+                openLogin: () => {
+                    setRegisterOpen(false);
+                    setLoginOpen(true);
+                },
+                openRegister: () => {
+                    setLoginOpen(false);
+                    setRegisterOpen(true);
+                },
+            }}
+        >
         <div className="public-site min-h-screen">
             <header
                 className={`fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-200 ${
@@ -288,7 +301,8 @@ export default function PublicLayout({
                 </div>
             </footer>
             {!user && <LoginModal show={loginOpen} onClose={() => setLoginOpen(false)} />}
-            {!user && <RegisterModal show={registerOpen} onClose={() => setRegisterOpen(false)} />}
+            {!user && <RegisterModal show={registerOpen} onClose={() => setRegisterOpen(false)} onSwitchToLogin={() => { setRegisterOpen(false); setLoginOpen(true); }} />}
         </div>
+        </AuthModalContext.Provider>
     );
 }

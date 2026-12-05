@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 import Modal from '@/Components/Modal';
 import { primary } from '@/Layouts/PublicLayout';
@@ -10,9 +10,10 @@ const label = 'block text-xs font-semibold uppercase tracking-[.18em] text-muted
 interface Props {
     show: boolean;
     onClose: () => void;
+    onSwitchToLogin: () => void;
 }
 
-export default function RegisterModal({ show, onClose }: Props) {
+export default function RegisterModal({ show, onClose, onSwitchToLogin }: Props) {
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         name: '',
         email: '',
@@ -83,9 +84,13 @@ export default function RegisterModal({ show, onClose }: Props) {
                     >
                         Cancel
                     </button>
-                    <Link href={route('login')} className="inline-flex min-h-11 items-center text-sm text-muted underline hover:text-cream">
+                    <button
+                        type="button"
+                        onClick={onSwitchToLogin}
+                        className="inline-flex min-h-11 items-center text-sm text-muted underline hover:text-cream"
+                    >
                         Already registered?
-                    </Link>
+                    </button>
                 </div>
             </form>
         </Modal>
