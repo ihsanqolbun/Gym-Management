@@ -72,7 +72,7 @@ Route::get('/memberships/{membership}/edit', function (\App\Models\Membership $m
     return Inertia::render('Membership/Edit', [
         'membershipId' => $membership->id,
     ]);
-})->middleware(['auth', 'verified'])->name('memberships.edit');
+})->middleware(['auth', 'verified', 'role:developer,admin'])->name('memberships.edit');
 
 Route::get('/private-sessions', function () {
     return Inertia::render('PrivateSession/Index');
