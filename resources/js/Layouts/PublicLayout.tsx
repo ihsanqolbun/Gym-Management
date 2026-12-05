@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type { PageProps } from '@/types';
 import LoginModal from '@/Components/LoginModal';
+import RegisterModal from '@/Components/RegisterModal';
 
 const primary =
     'inline-flex min-h-11 items-center justify-center gap-3 rounded-md bg-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-background transition hover:bg-white active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-background';
@@ -61,6 +62,7 @@ export default function PublicLayout({
     const [mobileOpen, setMobileOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
     const [loginOpen, setLoginOpen] = useState(false);
+    const [registerOpen, setRegisterOpen] = useState(false);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 60);
@@ -131,10 +133,10 @@ export default function PublicLayout({
                                     >
                                         LOGIN
                                     </button>
-                                    <Link href="/register" className={`${primary} group`}>
+                                    <button type="button" onClick={() => setRegisterOpen(true)} className={`${primary} group`}>
                                         Join today
                                         <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
-                                    </Link>
+                                    </button>
                                 </>
                             )}
 
@@ -224,10 +226,17 @@ export default function PublicLayout({
                                     >
                                         Login
                                     </button>
-                                    <Link href="/register" className={`${primary} group`}>
+                                    <button
+                                        type="button"
+                                        className={`${primary} group`}
+                                        onClick={() => {
+                                            setMobileOpen(false);
+                                            setRegisterOpen(true);
+                                        }}
+                                    >
                                         Join today
                                         <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
-                                    </Link>
+                                    </button>
                                 </>
                             )}
                             {isStaff && (
@@ -279,6 +288,7 @@ export default function PublicLayout({
                 </div>
             </footer>
             {!user && <LoginModal show={loginOpen} onClose={() => setLoginOpen(false)} />}
+            {!user && <RegisterModal show={registerOpen} onClose={() => setRegisterOpen(false)} />}
         </div>
     );
 }
