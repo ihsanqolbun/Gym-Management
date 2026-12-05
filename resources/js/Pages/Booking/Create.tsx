@@ -2,7 +2,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useMemo, useState, type FormEventHandler } from 'react';
 import api from '@/lib/api';
 import useAuth from '@/hooks/useAuth';
-import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
+import AppLayout from '@/Layouts/AppLayout';
+import { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout'; 
 import { DAY_LABEL, DAY_ORDER } from '@/lib/publicLabels';
 import type { PublicClassSchedule, User } from '@/types';
 
@@ -87,9 +88,9 @@ export default function Create() {
         errors[name]?.[0] && <p className="mt-2 text-sm text-[#ff827b]">{errors[name][0]}</p>;
 
     return (
-        <PublicLayout>
+        <AppLayout>
             <Head title="Book a class" />
-            <section className="mx-auto max-w-2xl px-5 py-14 md:px-10">
+            <section className="mx-auto max-w-2xl">
                 <Eyebrow>Your sessions</Eyebrow>
                 <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Book a class</h1>
 
@@ -191,6 +192,6 @@ export default function Create() {
                     </form>
                 )}
             </section>
-        </PublicLayout>
+        </AppLayout>
     );
 }
