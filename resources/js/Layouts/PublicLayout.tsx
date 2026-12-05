@@ -7,6 +7,7 @@ import {
     type ReactNode,
 } from 'react';
 import type { PageProps } from '@/types';
+import LoginModal from '@/Components/LoginModal';
 
 const primary =
     'inline-flex min-h-11 items-center justify-center gap-3 rounded-md bg-cream px-6 py-3 text-sm font-bold uppercase tracking-wide text-background transition hover:bg-white active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-background';
@@ -59,6 +60,7 @@ export default function PublicLayout({
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
+    const [loginOpen, setLoginOpen] = useState(false);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 60);
@@ -122,12 +124,13 @@ export default function PublicLayout({
                         <div className="hidden items-center gap-6 md:flex">
                             {!user && (
                                 <>
-                                    <Link
-                                        href="/login"
+                                    <button
+                                        type="button"
+                                        onClick={() => setLoginOpen(true)}
                                         className="inline-flex min-h-11 items-center font-heading text-sm font-medium tracking-widest"
                                     >
                                         LOGIN
-                                    </Link>
+                                    </button>
                                     <Link href="/register" className={`${primary} group`}>
                                         Join today
                                         <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
@@ -211,7 +214,16 @@ export default function PublicLayout({
                         <div className="mt-3 flex flex-wrap gap-3 md:hidden">
                             {!user && (
                                 <>
-                                    <Link href="/login" className={secondary}>Login</Link>
+                                    <button
+                                        type="button"
+                                        className={secondary}
+                                        onClick={() => {
+                                            setMobileOpen(false);
+                                            setLoginOpen(true);
+                                        }}
+                                    >
+                                        Login
+                                    </button>
                                     <Link href="/register" className={`${primary} group`}>
                                         Join today
                                         <ArrowRight aria-hidden="true" size={20} strokeWidth={1.75} className="transition-transform group-hover:translate-x-0.5" />
@@ -266,6 +278,7 @@ export default function PublicLayout({
                     </div>
                 </div>
             </footer>
+            {!user && <LoginModal show={loginOpen} onClose={() => setLoginOpen(false)} />}
         </div>
     );
 }
