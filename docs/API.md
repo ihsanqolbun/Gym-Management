@@ -216,7 +216,10 @@ The server derives `time_slot` and `price` from `start_time` and sets `status: r
 
 **PATCH /private-sessions/{id}/cancel:** member outside the window gets 422: `Cancellation failed. Member can only cancel at least 4 hours before the session starts.` Past sessions are always outside the window.
 
----
+**Expired sessions:** a session with status `requested` or `approved` whose start time (WIB) has already passed is treated as expired. "Expired" is not a stored status: it is derived from `status` and the start time, so the API still returns `requested` or `approved`. Expired sessions are locked for every role, including admin and developer:
+- `PATCH /private-sessions/{id}/cancel` returns 422: `Cancellation failed. This session has already started or passed.`
+- `PUT/PATCH /private-sessions/{id}` with a `status` field returns 422: `Update failed. This session has already started or passed.`
+- Changing `admin_note` or `coach_id` is still allowed, and `DELETE` still works so old records can be cleaned up.
 
 ## Class schedules
 
@@ -229,9 +232,9 @@ The server derives `time_slot` and `price` from `start_time` and sets `status: r
 
 Object: same as the `class_schedule` object inside a booking. The list is paginated (10 per page).
 
-**POST body:** `class_name` (required), `level` (`beginner`|`intermediate`|`advanced`), `day_of_week` (`senin`...`minggu`), `start_time` (`HH:MM`), `end_time` (after start), `capacity` (integer, at least 1), optional `coach_id`, `location`, `is_active`. PUT/PATCH accepts the same fields, all optional, except that `end_time` is validated against `start_time` in the same request, so send both together when changing times.
+**POST body:** `class_name` (required), `level` (`beginner`|`intermediate`|`advanced`), `day_of_week` (`senin`...`minggu`), `start_time` (`HH:MM`), `end_time` (after start), `capacity` (integer, at least 1), optional `coach_id`, `location`, `is_active`. PUT/PATCH accepts the same fields, all optional, except that `end_time` is validated against `start_time` in the same request, so send both together when changing timesPUT/PATCH accepts the same fields, all optional. When only one of `start_time` or `end_time` is sent, it is compared with the other value stored in the database, so the end time must always stay after the start time (422 on the field you sent). When both are sent, they are compared with each other.
 
----
+
 
 ## Coaches
 
