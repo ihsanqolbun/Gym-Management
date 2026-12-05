@@ -85,7 +85,7 @@ export default function Index() {
             <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <Eyebrow>Your sessions</Eyebrow>
-                        <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">My Bookings</h1>
+                        <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Bookings</h1>
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <Link href="/schedule" className={secondary}>View schedule</Link>
