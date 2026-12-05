@@ -2,7 +2,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import useAuth from '@/hooks/useAuth';
-import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
+import AppLayout from '@/Layouts/AppLayout';
+import { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
 import type { User } from '@/types';
 
 // gaya input dipakai ulang di semua field
@@ -58,9 +59,9 @@ export default function Create() {
     }
 
     return (
-        <PublicLayout>
+        <AppLayout>
             <Head title="Request Private Session" />
-            <section className="mx-auto max-w-2xl px-5 py-14 md:px-10">
+            <section className="mx-auto max-w-2xl">
                 <Eyebrow>One-on-one training</Eyebrow>
                 <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Request Private</h1>
 
@@ -126,6 +127,6 @@ export default function Create() {
                     </form>
                 )}
             </section>
-        </PublicLayout>
+        </AppLayout>
     );
 }

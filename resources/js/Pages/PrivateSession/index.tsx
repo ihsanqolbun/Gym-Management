@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { canCancelPrivateSession, getDisplayStatus, isPrivateSessionExpired } from '@/lib/privateSession';
 import useAuth from '@/hooks/useAuth';
-import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
+import AppLayout from '@/Layouts/AppLayout';
+import { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
 import Modal from '@/Components/Modal';
 import type { PrivateSession, PaginatedResponse } from '@/types';
 
@@ -83,9 +84,9 @@ export default function Index() {
     }
 
     return (
-        <PublicLayout>
+        <AppLayout>
             <Head title="Private Sessions" />
-            <section className="mx-auto max-w-5xl px-5 py-14 md:px-10">
+            <section>
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <Eyebrow>One-on-one training</Eyebrow>
@@ -216,6 +217,6 @@ export default function Index() {
                     </div>
                 </div>
             </Modal>
-        </PublicLayout>
+        </AppLayout>
     );
 }
