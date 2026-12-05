@@ -101,6 +101,13 @@ class BookingController extends Controller
 
     public function cancel(Booking $booking): JsonResponse|BookingResource
     {
+        // BARU: booking yang tanggalnya sudah lewat terkunci untuk semua role, termasuk admin
+        if ($booking->isMissed()) {
+            return response()->json([
+                'message' => 'Cancellation failed. This booking date has already passed.',
+            ], 422);
+        }
+
         if (auth()->user()->role === 'member' && $booking->user_id === auth()->id() && ! $booking->isWithinCancellationWindow()) {
             return response()->json([
                 'message' => 'Cancellation failed. Member can only cancel at least '.Booking::CANCELLATION_WINDOW_HOURS.' hours before class start time.',

@@ -63,4 +63,13 @@ class Booking extends Model
 
         return now()->lte($classDateTime->copy()->subHours(self::CANCELLATION_WINDOW_HOURS));
     }
+
+        // "missed" itu turunan, nggak disimpan di DB.
+    // Booking masih 'booked' tapi tanggalnya (WIB) sudah lewat hari ini.
+    // Dasarnya tanggal, bukan jam kelas, supaya nyambung dengan aturan check-in (hanya hari-H).
+    public function isMissed(): bool
+    {
+        return $this->status === 'booked'
+            && $this->booking_date->toDateString() < now('Asia/Jakarta')->toDateString();
+    }
 }

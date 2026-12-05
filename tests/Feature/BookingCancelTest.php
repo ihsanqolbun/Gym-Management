@@ -125,4 +125,27 @@ class BookingCancelTest extends TestCase
 
         $this->patchJson("/api/bookings/{$booking->id}/cancel")->assertForbidden();
     }
+
+        // BARU: booking yang tanggalnya sudah lewat (WIB) dianggap missed, terkunci untuk semua role
+        public function test_admin_cannot_cancel_a_booking_whose_date_has_passed(): void
+        {
+            $member = $this->makeUser('member', 'm@test.com');
+            $booking = $this->makeBooking($member, '2026-11-09');
+            $this->nowIsWib('2026-11-15 10:00');
+            Sanctum::actingAs($this->makeUser('admin', 'a@test.com'));
+    
+            $this->patchJson("/api/bookings/{$booking->id}/cancel")->assertUnprocessable();
+            $this->assertSame('booked', $booking->fresh()->status);
+        }
+    
+        // booking hari ini yang kelasnya sudah selesai belum missed (masih bisa check-in), jadi admin masih boleh cancel
+        public function test_admin_can_still_cancel_a_booking_on_the_same_day_after_class_started(): void
+        {
+            $member = $this->makeUser('member', 'm@test.com');
+            $booking = $this->makeBooking($member, '2026-11-15');
+            $this->nowIsWib('2026-11-15 20:00');
+            Sanctum::actingAs($this->makeUser('admin', 'a@test.com'));
+    
+            $this->patchJson("/api/bookings/{$booking->id}/cancel")->assertOk();
+        }
 }
