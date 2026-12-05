@@ -189,11 +189,11 @@ export default function Index() {
             </section>
 
             <Modal show={dialog !== null} onClose={() => setDialog(null)} maxWidth="md">
-                <div className="p-6 text-gray-900">
+                <div className="p-6 text-cream">
                     <h2 className="text-lg font-medium">
                         {dialog?.type === 'delete' ? 'Delete this session?' : 'Cancel this session?'}
                     </h2>
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="mt-2 text-sm text-muted">
                         {dialog?.type === 'delete'
                             ? 'The session will be permanently removed.'
                             : 'This session will be cancelled.'}
@@ -201,7 +201,7 @@ export default function Index() {
                     <div className="mt-6 flex justify-end gap-3">
                         <button
                             type="button"
-                            className="rounded-md border border-gray-300 px-4 py-2 text-sm"
+                            className="rounded-md border border-cream px-4 py-2 text-sm text-cream"
                             onClick={() => setDialog(null)}
                         >
                             Keep it

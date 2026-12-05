@@ -120,15 +120,15 @@ export default function Index() {
             </div>
 
             <Modal show={toDelete !== null} onClose={() => setToDelete(null)} maxWidth="md">
-                <div className="p-6 text-gray-900">
+                <div className="p-6 text-cream">
                     <h2 className="text-lg font-medium">Delete this coach?</h2>
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="mt-2 text-sm text-muted">
                         {toDelete?.name} will be removed. Existing class schedules stay, but will have no coach.
                     </p>
                     <div className="mt-6 flex justify-end gap-3">
                         <button
                             type="button"
-                            className="rounded-md border border-gray-300 px-4 py-2 text-sm"
+                            className="rounded-md border border-cream px-4 py-2 text-sm text-cream"
                             onClick={() => setToDelete(null)}
                         >
                             Keep coach

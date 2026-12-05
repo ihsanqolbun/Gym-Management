@@ -204,25 +204,14 @@ export default function Index() {
             </Modal>
 
             <Modal show={toDelete !== null} onClose={() => setToDelete(null)} maxWidth="md">
-                <div className="p-6 text-gray-900">
-                    <h2 className="text-lg font-medium">Delete this booking?</h2>
-                    <p className="mt-2 text-sm text-gray-600">
-                        The record is permanently removed, including its attendance history. This cannot be undone.
-                    </p>
+                <div className="p-6 text-cream">
+                    <h2 className="text-lg font-medium">Delete this membership?</h2>
+                    <p className="mt-2 text-sm text-muted">This cannot be undone.</p>
                     <div className="mt-6 flex justify-end gap-3">
-                        <button
-                            type="button"
-                            className="rounded-md border border-gray-300 px-4 py-2 text-sm"
-                            onClick={() => setToDelete(null)}
-                        >
-                            Keep booking
+                        <button type="button" className="rounded-md border border-cream px-4 py-2 text-sm text-cream" onClick={() => setToDelete(null)}>
+                            Keep
                         </button>
-                        <button
-                            type="button"
-                            disabled={deleting}
-                            className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                            onClick={handleDelete}
-                        >
+                        <button type="button" className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white" onClick={handleDelete}>
                             Yes, delete
                         </button>
                     </div>
