@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import useAuth from '@/hooks/useAuth';
 import Modal from '@/Components/Modal';
-import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
+import AppLayout from '@/Layouts/AppLayout'; 
+import { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
 import { CATEGORY_LABEL, PACKAGE_LABEL, rupiah } from '@/lib/publicLabels';
 import type { Membership, PaginatedResponse } from '@/types';
 
@@ -51,9 +52,9 @@ export default function Index() {
     }
 
     return (
-        <PublicLayout>
+        <AppLayout>
             <Head title="My Membership" />
-            <section className="mx-auto max-w-5xl px-5 py-14 md:px-10">
+            <section>
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <Eyebrow>{canManage ? 'Members' : 'Your plan'}</Eyebrow>
@@ -169,6 +170,6 @@ export default function Index() {
                     </div>
                 </div>
             </Modal>
-        </PublicLayout>
+        </AppLayout>
     );
 }

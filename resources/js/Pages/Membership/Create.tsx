@@ -2,7 +2,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState, type FormEventHandler } from 'react';
 import api from '@/lib/api';
 import useAuth from '@/hooks/useAuth';
-import PublicLayout, { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
+import AppLayout from '@/Layouts/AppLayout'; 
+import { Eyebrow, primary, secondary } from '@/Layouts/PublicLayout';
 import { PACKAGE_LABEL } from '@/lib/publicLabels';
 import type { User } from '@/types';
 
@@ -70,16 +71,16 @@ export default function Create() {
 
     if (isAuthLoading) {
         return (
-            <PublicLayout>
-                <div role="status" className="mx-auto max-w-2xl px-5 py-14">Loading...</div>
-            </PublicLayout>
+            <AppLayout>
+                <div role="status" className="mx-auto max-w-2xl">Loading...</div>
+            </AppLayout>
         );
     }
 
     return (
-        <PublicLayout>
+        <AppLayout>
             <Head title={isMember ? 'Buy membership' : 'Add membership'} />
-            <section className="mx-auto max-w-2xl px-5 py-14 md:px-10">
+            <section className="mx-auto max-w-2xl">
                 <Eyebrow>{isMember ? 'Your plan' : 'Members'}</Eyebrow>
                 <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
                     {isMember ? 'Buy membership' : 'Add membership'}
@@ -179,6 +180,6 @@ export default function Create() {
                     </form>
                 )}
             </section>
-        </PublicLayout>
+        </AppLayout>
     );
 }
