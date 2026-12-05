@@ -50,7 +50,7 @@ class Booking extends Model
             ? $this->booking_date->format('Y-m-d')
             : Carbon::parse($this->booking_date)->format('Y-m-d');
 
-        return Carbon::parse($date.' '.$this->classSchedule->start_time);
+        return Carbon::parse($date.' '.$this->classSchedule->start_time, 'Asia/Jakarta');
     }
 
     public function isWithinCancellationWindow(): bool
