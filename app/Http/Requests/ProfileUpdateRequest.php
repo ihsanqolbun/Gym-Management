@@ -26,6 +26,12 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            // member wajib (dipakai untuk kategori harga), staff boleh kosong
+            'date_of_birth' => [
+                $this->user()->role === 'member' ? 'required' : 'nullable',
+                'date',
+                'before_or_equal:'.now()->subYears(7)->toDateString(),
+            ],
         ];
     }
 }

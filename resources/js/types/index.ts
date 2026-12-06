@@ -24,6 +24,7 @@ export interface User {
   email: string;
   role: 'developer' | 'owner' | 'admin' | 'member';
   phone: string | null;
+  date_of_birth?: string | null;
   email_verified_at?: string | null;
 }
 
