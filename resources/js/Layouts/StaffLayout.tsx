@@ -8,6 +8,7 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    UserCircle,
     Users,
     X,
 } from 'lucide-react';
@@ -73,6 +74,17 @@ export default function StaffLayout({ children }: PropsWithChildren) {
             </nav>
 
             <div className="space-y-1 border-t border-border px-3 py-4">
+            <Link
+                href="/profile"
+                onClick={() => setOpen(false)}
+                aria-current={isActive('/profile') ? 'page' : undefined}
+                className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors ${
+                    isActive('/profile') ? 'bg-border text-white' : 'text-cream/70 hover:bg-border/60 hover:text-white'
+                }`}
+            >
+                <UserCircle aria-hidden="true" size={18} strokeWidth={1.75} />
+                Profile
+            </Link>
                 <Link
                     href="/"
                     className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-cream/70 hover:bg-border/60 hover:text-white"
